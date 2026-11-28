@@ -150,6 +150,29 @@ Drafts work without AI. To let a local model rewrite them more naturally:
 3. Optional `.env`: `OLLAMA_MODEL=qwen2.5:3b`, `OLLAMA_URL=http://127.0.0.1:11434`.
 4. Click **Polish with AI** on a lead. The model only sees our facts and template, never website text, and output that adds links or loses the business name is discarded.
 
+## Hosting for free (no card)
+
+LeadForge needs Postgres, a worker that runs all the time with headless Chrome (speed tests, mockups, PDFs), DuckDB and
+a few GB of RAM. Free cloud tiers either need a card (Oracle Always Free, Google Cloud, AWS, Azure, Fly.io), sleep when idle
+(Render), or can't run a background worker with Chrome (Vercel, Netlify). So the free setup is:
+
+**One of your own machines + Tailscale** (private network, free personal plan, no card):
+
+1. Pick the machine that is on most (a desktop, an old laptop or a mini PC). Install Docker Desktop, Node 20+, Chrome, Git.
+2. `git clone https://github.com/HarshitBhalani/leadforge.git`, then the *First-time setup* steps above.
+3. Install Tailscale on that machine and on your partner's laptop/phone, logged into the same tailnet.
+   On the server: `tailscale serve --bg 3000` gives a private HTTPS address like `https://<machine>.<tailnet>.ts.net`.
+4. In `.env` set `BETTER_AUTH_URL=https://<machine>.<tailnet>.ts.net` (login only works on the address set here).
+5. Run in production mode: `npm run build`, then keep two processes running: `npm start` and `npm run worker`.
+   On Windows, add both to Task Scheduler ("At log on"), or use `npx pm2 start "npm start" --name web && npx pm2 start "npm run worker" --name worker`.
+6. Each partner gets their own account: `npm run user:create -- them@example.com "Name"` on the server.
+
+Nothing is exposed to the public internet: only devices in your tailnet can open the app.
+Fully open-source alternative to Tailscale's coordination server: Headscale (self-hosted).
+
+If you later accept a card for identity verification only, Oracle Cloud "Always Free" (4 ARM cores, 24 GB RAM) runs the whole
+stack 24/7 at no cost, the same way.
+
 ## Dev tools
 
 ```bash
