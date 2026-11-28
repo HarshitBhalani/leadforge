@@ -1,0 +1,33 @@
+# LeadForge local services.
+# Postgres is bound to 127.0.0.1 only, so nothing on the network can reach it.
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: leadforge
+      POSTGRES_USER: leadforge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - leadforge_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U leadforge -d leadforge"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Local TEST mail server (SMTP 3025 / IMAP 3143) for trying sequences without sending real email.
+  # Start with: docker compose --env-file .env --profile mailtest up -d greenmail
+  greenmail:
+    image: greenmail/standalone:2.1.3
+    profiles: ["mailtest"]
+    environment:
+      GREENMAIL_OPTS: "-Dgreenmail.setup.test.smtp -Dgreenmail.setup.test.imap -Dgreenmail.hostname=0.0.0.0 -Dgreenmail.auth.disabled"
+    ports:
+      - "127.0.0.1:3025:3025"
+      - "127.0.0.1:3143:3143"
+
+volumes:
+  leadforge_pg:
