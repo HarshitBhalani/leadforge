@@ -17,10 +17,12 @@
     "search:run": "tsx --env-file=.env scripts/run-search.ts",
     "audit:rerun": "tsx --env-file=.env scripts/reaudit.ts",
     "contacts:rebuild": "tsx --env-file=.env scripts/rebuild-contacts.ts",
-    "db:backup": "tsx --env-file=.env scripts/backup.ts"
+    "db:backup": "tsx --env-file=.env scripts/backup.ts",
+    "tunnel": "tsx --env-file=.env scripts/tunnel.ts"
   },
   "dependencies": {
     "@duckdb/node-api": "^2.0.1-r.1",
+    "@ngrok/ngrok": "^1.8.1",
     "better-auth": "^1.7.28",
     "cheerio": "^1.2.0",
     "imapflow": "^2.12.2",
