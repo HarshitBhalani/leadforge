@@ -1,6 +1,6 @@
 import "server-only";
 import { PgBoss } from "pg-boss";
-import { AI_QUEUE, AUDIT_QUEUE, MOCKUP_QUEUE, PROPOSAL_QUEUE, SEARCH_QUEUE, SPEED_QUEUE, type SearchJob } from "./queue-names";
+import { ADS_QUEUE, AI_QUEUE, AUDIT_QUEUE, MOCKUP_QUEUE, PROPOSAL_QUEUE, SEARCH_QUEUE, SPEED_QUEUE, type SearchJob } from "./queue-names";
 
 // Send-only pg-boss instance for the web app: it never runs maintenance, schedules or migrations
 // (the worker and `npm run db:migrate` own those).
@@ -54,4 +54,9 @@ export async function enqueueProposalPdf(proposalId: string) {
 /** Queue a job with no payload (used for "run now" buttons on scheduled sweeps). */
 export async function enqueueNamed(queue: string) {
   await (await getBoss()).send(queue, {});
+}
+
+export async function enqueueAdsScan(businessIds: string[]) {
+  if (!businessIds.length) return;
+  await (await getBoss()).insert(ADS_QUEUE, businessIds.map((businessId) => ({ data: { businessId } })));
 }

@@ -3,6 +3,7 @@ import { pool } from "../../src/lib/db";
 import { AUDIT_QUEUE, AUTO_SPEEDTESTS_PER_SEARCH, SPEED_QUEUE } from "../../src/lib/queue-names";
 import { rescore } from "./run";
 import { enrichContacts } from "../enrich/contacts";
+import { scanAds } from "../ads/scan";
 
 /** After a search: score the no-website businesses right away and queue a website audit for the rest. */
 export async function enqueueAudits(boss: PgBoss, searchId: string): Promise<number> {
@@ -14,6 +15,7 @@ export async function enqueueAudits(boss: PgBoss, searchId: string): Promise<num
   for (const r of rows.filter((r) => r.website_status !== "has_site")) {
     await rescore(r.id);
     await enrichContacts(r.id);
+    await scanAds(r.id); // no website: socials from the listing only, no browser
   }
 
   if (withSite.length) {

@@ -1,7 +1,7 @@
 import { LEAD_THRESHOLD } from "./scoring";
 
 /** Lead list filters, shared by the results page and the CSV export so both always match. */
-export type LeadTab = "website" | "marketing" | "all";
+export type LeadTab = "website" | "marketing" | "all" | "ads";
 export type LeadFilters = {
   tab: LeadTab;
   q: string;
@@ -21,7 +21,7 @@ export function parseLeadFilters(sp: Params): LeadFilters {
   const tab = one(sp.tab);
   const status = one(sp.status);
   return {
-    tab: tab === "marketing" || tab === "all" ? tab : "website",
+    tab: tab === "marketing" || tab === "all" || tab === "ads" ? tab : "website",
     q: one(sp.q).trim().slice(0, 80),
     phone: one(sp.phone) === "1",
     email: one(sp.email) === "1",

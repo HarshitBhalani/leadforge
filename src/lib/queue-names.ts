@@ -14,3 +14,4 @@ export const CHANGE_SWEEP = "change-sweep";
 export const REFRESH_SWEEP = "refresh-sweep";
 export const REFRESH_QUEUE = "search-refresh";
 export const BACKUP_QUEUE = "db-backup";
+export const ADS_QUEUE = "ads-scan";

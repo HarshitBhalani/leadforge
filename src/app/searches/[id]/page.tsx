@@ -15,6 +15,7 @@ import {
   button, buttonGhost, card, cardPad, input, link,
 } from "@/components/ui";
 import { deleteSearch } from "../../actions";
+import { AdsTab } from "./ads-tab";
 import { speedTestMore } from "../../leads/actions";
 
 type Search = {
@@ -40,7 +41,8 @@ export default async function SearchPage(props: PageProps<"/searches/[id]">) {
   const user = await requireUser();
   const { id } = await props.params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const f = parseLeadFilters(await props.searchParams);
+  const rawSp = await props.searchParams;
+  const f = parseLeadFilters(rawSp);
 
   const s = await pool.query<Search>(
     `SELECT id, niche, custom_keyword, location_query, location_label, status, progress, error, source_counts
@@ -188,10 +190,15 @@ export default async function SearchPage(props: PageProps<"/searches/[id]">) {
                     { href: tabHref("website"), label: "Website leads", count: st.web, active: f.tab === "website" },
                     { href: tabHref("marketing"), label: "Marketing leads", count: st.mkt, active: f.tab === "marketing" },
                     { href: tabHref("all"), label: "All businesses", count: st.total, active: f.tab === "all" },
+                    { href: `/searches/${id}?tab=ads`, label: "Ads & social", active: f.tab === "ads" },
                   ]}
                 />
               </div>
 
+              {f.tab === "ads" ? (
+                <AdsTab searchId={id} sp={rawSp} />
+              ) : (
+              <>
               <form method="get" className="flex flex-wrap items-end gap-3 border-b border-zinc-100 px-4 py-4 sm:px-6 dark:border-zinc-800">
                 {f.tab !== "website" && <input type="hidden" name="tab" value={f.tab} />}
                 <label className="min-w-48 flex-1 text-sm">
@@ -313,6 +320,8 @@ export default async function SearchPage(props: PageProps<"/searches/[id]">) {
                     {f.page < pages && <Link className={buttonGhost} href={`/searches/${id}${filtersToQuery(f, { page: f.page + 1 })}`}>Next</Link>}
                   </div>
                 </div>
+              )}
+              </>
               )}
             </section>
             <p className="text-xs text-zinc-500">

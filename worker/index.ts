@@ -1,5 +1,5 @@
 import { PgBoss } from "pg-boss";
-import { AI_QUEUE, AUDIT_QUEUE, BACKUP_QUEUE, CHANGE_SWEEP, REFRESH_QUEUE, REFRESH_SWEEP, EMAIL_IMAP_TICK, EMAIL_SEND_TICK, MOCKUP_QUEUE, PROPOSAL_QUEUE, SEARCH_QUEUE, SPEED_QUEUE, type BusinessJob, type SearchJob } from "../src/lib/queue-names";
+import { ADS_QUEUE, AI_QUEUE, AUDIT_QUEUE, BACKUP_QUEUE, CHANGE_SWEEP, REFRESH_QUEUE, REFRESH_SWEEP, EMAIL_IMAP_TICK, EMAIL_SEND_TICK, MOCKUP_QUEUE, PROPOSAL_QUEUE, SEARCH_QUEUE, SPEED_QUEUE, type BusinessJob, type SearchJob } from "../src/lib/queue-names";
 import { pool } from "../src/lib/db";
 import { runSearch } from "./search";
 import { auditBusiness, speedTestBusiness } from "./audit/run";
@@ -12,6 +12,7 @@ import { imapTick } from "./email/imap";
 import { mailConfig } from "../src/lib/mail-config";
 import { changeSweep, refreshSearch, refreshSweep } from "./changes/refresh";
 import { backupDatabase } from "./changes/backup";
+import { scanAds } from "./ads/scan";
 
 async function ensureQueue(boss: PgBoss, name: string, opts: Parameters<PgBoss["createQueue"]>[1]) {
   if (!(await boss.getQueue(name))) await boss.createQueue(name, opts);
@@ -27,6 +28,7 @@ async function main() {
   await ensureQueue(boss, SPEED_QUEUE, { retryLimit: 0, expireInSeconds: 300 });
   await ensureQueue(boss, MOCKUP_QUEUE, { retryLimit: 0, expireInSeconds: 180 });
   await ensureQueue(boss, AI_QUEUE, { retryLimit: 0, expireInSeconds: 600 });
+  await ensureQueue(boss, ADS_QUEUE, { retryLimit: 1, retryDelay: 120, expireInSeconds: 180 });
   await ensureQueue(boss, PROPOSAL_QUEUE, { retryLimit: 1, expireInSeconds: 180 });
   // Short-lived ticks: never retried (the next tick runs anyway), policy "singleton" so ticks never overlap.
   await ensureQueue(boss, EMAIL_SEND_TICK, { retryLimit: 0, expireInSeconds: 120, policy: "singleton" });
@@ -43,6 +45,7 @@ async function main() {
   await pool.query("UPDATE audits SET lighthouse_status = 'failed', lighthouse_error = 'Interrupted' WHERE lighthouse_status = 'running'");
   await pool.query("UPDATE mockups SET status = 'failed', error = 'Interrupted' WHERE status = 'running'");
   await pool.query("UPDATE businesses SET ai_status = 'failed', ai_error = 'Interrupted' WHERE ai_status = 'running'");
+  await pool.query("UPDATE ad_scans SET status = 'failed', error = 'Interrupted' WHERE status = 'running'");
 
   await boss.work<SearchJob>(SEARCH_QUEUE, { batchSize: 1, localConcurrency: 1 }, async ([job]) => {
     await runSearch(job.data.searchId);
@@ -57,11 +60,17 @@ async function main() {
   await boss.work<BusinessJob>(AUDIT_QUEUE, { batchSize: 1, localConcurrency: 6 }, async ([job]) => {
     await auditBusiness(job.data.businessId);
     await maybeQueueSpeedTests(boss, job.data.businessId);
+    await boss.send(ADS_QUEUE, { businessId: job.data.businessId });
   });
 
   // Headless Chrome is heavy: one at a time.
   await boss.work<BusinessJob>(SPEED_QUEUE, { batchSize: 1, localConcurrency: 1 }, async ([job]) => {
     await speedTestBusiness(job.data.businessId);
+  });
+
+  // Ads & social: a real-browser visit of each website (2 at a time, Chrome is heavy).
+  await boss.work<BusinessJob>(ADS_QUEUE, { batchSize: 1, localConcurrency: 2 }, async ([job]) => {
+    await scanAds(job.data.businessId);
   });
 
   // Chrome-based and model-based work: one at a time each.

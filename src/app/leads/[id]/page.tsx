@@ -18,6 +18,7 @@ import { type Stage } from "@/lib/crm";
 import { dncMatches } from "@/lib/crm-db";
 import { CrmSection } from "./crm-section";
 import { EmailSection } from "./email-section";
+import { AdsSection } from "./ads-section";
 
 type Lead = {
   id: string; search_id: string; name: string; category: string | null; address: string | null; city: string | null;
@@ -26,6 +27,7 @@ type Lead = {
   sources: string[]; source_ids: Record<string, string[]>; confidence: number | null; is_chain: boolean;
   website_score: number | null; marketing_score: number | null; niche: string; location_query: string;
   name_local: string | null; ai_status: string; ai_error: string | null; created_by: string;
+  ads_confirmed: string[]; social_last_post: string | null; ads_checked_at: Date | null;
   stage: Stage; owner_id: string | null; next_followup: string | null; lost_reason: string | null; first_contacted_at: Date | null;
 };
 type Contact = { kind: "email" | "phone" | "whatsapp" | "social"; value: string; source: string; confidence: number; mx_ok: boolean | null; is_role: boolean | null; verified_at: Date | null };
@@ -116,6 +118,7 @@ export default async function LeadPage(props: PageProps<"/leads/[id]">) {
   const needsAddress = (lead.country_code === "US" || lead.country_code === "CA") && !sender.postal_address;
   const senderIncomplete = !sender.sender_name || !sender.agency_name || needsAddress;
   const mockT = mockup ? new Date(mockup.updated_at).getTime() : 0;
+  const adsBusy = !!(await pool.query("SELECT 1 FROM ad_scans WHERE business_id = $1 AND status IN ('pending', 'running')", [id])).rowCount;
   const [dnc, pdfBusy] = await Promise.all([
     dncMatches(id),
     pool.query("SELECT 1 FROM proposals WHERE business_id = $1 AND pdf_status IN ('queued', 'running')", [id]).then((r) => !!r.rowCount),
@@ -138,7 +141,7 @@ export default async function LeadPage(props: PageProps<"/leads/[id]">) {
   return (
     <>
       <Header email={user.email} />
-      <AutoRefresh active={auditing || lhBusy || mockBusy || aiBusy || pdfBusy} seconds={4} />
+      <AutoRefresh active={auditing || lhBusy || mockBusy || aiBusy || pdfBusy || adsBusy} seconds={4} />
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
         <div>
           <Link href={`/searches/${lead.search_id}`} className="text-sm text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200">
@@ -296,6 +299,8 @@ export default async function LeadPage(props: PageProps<"/leads/[id]">) {
             </section>
           </div>
         </div>
+
+        <AdsSection lead={{ ...lead, final_url: a?.final_url ?? null }} />
 
         <EmailSection leadId={lead.id} leadName={lead.name} countryCode={lead.country_code} drafts={drafts} blocked={blocked} senderName={sender.sender_name} />
 
