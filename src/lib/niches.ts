@@ -10,6 +10,8 @@ export type Niche = {
   overture: string[];
   /** Customers expect to book online (missing booking = website issue). */
   booking?: boolean;
+  /** E-commerce niche for Meta Ads Clients mode (keys match META_NICHES in meta.ts). */
+  meta?: true;
 };
 
 export const NICHES: Niche[] = [
@@ -31,6 +33,13 @@ export const NICHES: Niche[] = [
   { key: "cleaning", label: "Cleaning service", osm: [["craft", "cleaning"], ["office", "cleaning"]], overture: ["%cleaning%", "%janitorial%", "%maid%"] },
   { key: "painter", label: "Painter / Decorator", osm: [["craft", "painter"]], overture: ["%painting%", "%painter%"] },
   { key: "carpenter", label: "Carpenter / Contractor", osm: [["craft", "carpenter"]], overture: ["%carpent%", "%contractor%", "%remodel%"] },
+  // Meta Ads Clients mode: e-commerce brands.
+  { key: "jewellery", label: "Jewellery (store/brand)", osm: [["shop", "jewelry"]], overture: ["%jewelry%", "%jewellery%"], meta: true },
+  { key: "cosmetics", label: "Beauty / Cosmetics / Skincare", osm: [["shop", "cosmetics"], ["shop", "perfumery"]], overture: ["%cosmetic%", "%beauty_product%", "%perfume%"], meta: true },
+  { key: "fashion", label: "Fashion / Clothing", osm: [["shop", "clothes"], ["shop", "boutique"], ["shop", "shoes"]], overture: ["%clothing_store%", "%boutique%", "%fashion%", "%shoe_store%"], meta: true },
+  { key: "furniture", label: "Furniture / Home decor", osm: [["shop", "furniture"], ["shop", "interior_decoration"]], overture: ["%furniture_store%", "%home_decor%"], meta: true },
+  { key: "wellness", label: "Health & Wellness (supplements, organic)", osm: [["shop", "nutrition_supplements"], ["shop", "health_food"]], overture: ["%health_food%", "%vitamin%", "%supplement%"], meta: true },
+  { key: "lifestyle", label: "Lifestyle / Gifts", osm: [["shop", "gift"]], overture: ["%gift_shop%"], meta: true },
 ];
 
 export const CUSTOM_NICHE = "custom";

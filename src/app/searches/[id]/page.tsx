@@ -16,6 +16,7 @@ import {
 } from "@/components/ui";
 import { deleteSearch } from "../../actions";
 import { AdsTab } from "./ads-tab";
+import { MetaTab } from "./meta-tab";
 import { speedTestMore } from "../../leads/actions";
 
 type Search = {
@@ -191,12 +192,15 @@ export default async function SearchPage(props: PageProps<"/searches/[id]">) {
                     { href: tabHref("marketing"), label: "Marketing leads", count: st.mkt, active: f.tab === "marketing" },
                     { href: tabHref("all"), label: "All businesses", count: st.total, active: f.tab === "all" },
                     { href: `/searches/${id}?tab=ads`, label: "Ads & social", active: f.tab === "ads" },
+                    { href: `/searches/${id}?tab=meta`, label: "Meta Ads clients", active: f.tab === "meta" },
                   ]}
                 />
               </div>
 
               {f.tab === "ads" ? (
                 <AdsTab searchId={id} sp={rawSp} />
+              ) : f.tab === "meta" ? (
+                <MetaTab searchId={id} sp={rawSp} />
               ) : (
               <>
               <form method="get" className="flex flex-wrap items-end gap-3 border-b border-zinc-100 px-4 py-4 sm:px-6 dark:border-zinc-800">

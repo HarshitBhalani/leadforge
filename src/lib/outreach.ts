@@ -7,6 +7,7 @@ import type { Lang } from "./countries";
 
 export type Sender = {
   sender_name: string; agency_name: string; email: string; phone: string; website: string; postal_address: string; portfolio_url: string;
+  sender_title?: string; meta_proof?: string;
 };
 
 export type LeadFacts = {

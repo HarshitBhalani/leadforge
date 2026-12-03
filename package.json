@@ -18,7 +18,8 @@
     "audit:rerun": "tsx --env-file=.env scripts/reaudit.ts",
     "contacts:rebuild": "tsx --env-file=.env scripts/rebuild-contacts.ts",
     "db:backup": "tsx --env-file=.env scripts/backup.ts",
-    "tunnel": "tsx --env-file=.env scripts/tunnel.ts"
+    "tunnel": "tsx --env-file=.env scripts/tunnel.ts",
+    "meta:rescore": "tsx --env-file=.env scripts/meta-rescore.ts"
   },
   "dependencies": {
     "@duckdb/node-api": "^2.0.1-r.1",

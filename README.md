@@ -150,6 +150,27 @@ Drafts work without AI. To let a local model rewrite them more naturally:
 3. Optional `.env`: `OLLAMA_MODEL=qwen2.5:3b`, `OLLAMA_URL=http://127.0.0.1:11434`.
 4. Click **Polish with AI** on a lead. The model only sees our facts and template, never website text, and output that adds links or loses the business name is discarded.
 
+## Meta Ads clients mode
+
+Finds online-store brands (jewellery, cosmetics, fashion, furniture, wellness, lifestyle) that could use Facebook/Instagram
+ads management, scores them and drafts an email that states only facts we verified.
+
+- **Website facts are automatic:** the browser scan records the store platform, products on the homepage, Meta/other pixels,
+  analytics, socials, trust signals (reviews, returns, shipping, about, contact) and a schema.org founder if the site has one.
+- **The Ad Library check is manual:** each lead has a Meta Ads Library link; open it and mark *Active ads* (with the count and
+  creative notes) or *No active ads found*. Why by hand: Meta's Ad Library API only returns political/social-issue ads (and EU
+  ads), not commercial ads for the US/UK/Gulf, and scraping the Ad Library breaks Meta's terms.
+- **Score (0-100):** business quality 20 · website & products 20 · Meta Ads opportunity 25 · growth potential 20 · contact info 15.
+  Each point has a reason in the UI. Not a fit (no score): website doesn't open, chain, or an agency.
+  Priority: High 80+, Medium 60-79, Low below 60.
+- **Categories:** **A** active ads seen → "free Meta Ads audit" email · **B** no active ads found → "free growth strategy" email
+  (says we *couldn't find* active ads, never that they never advertised) · **C** research incomplete (default) → no email until checked.
+  Proof lines in emails come only from your Settings (one claim per line); empty = no claims.
+- **Lead sheet:** *Export Meta sheet* on a search downloads a 24-column CSV (`/api/searches/<id>/meta-export`, best score first).
+  In Google Sheets: **File > Import > Upload**, then "Replace current sheet" or "Insert new sheet".
+- **Emails never auto-send:** drafts are for you to review and send yourself.
+- After changing the weights or re-entering facts in bulk: `npm run meta:rescore`. Sanity checks: `npx tsx scripts/dev/meta-check.ts`.
+
 ## Hosting for free (no card)
 
 LeadForge needs Postgres, a worker that runs all the time with headless Chrome (speed tests, mockups, PDFs), DuckDB and

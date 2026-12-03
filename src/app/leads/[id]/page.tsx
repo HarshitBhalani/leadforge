@@ -19,6 +19,7 @@ import { dncMatches } from "@/lib/crm-db";
 import { CrmSection } from "./crm-section";
 import { EmailSection } from "./email-section";
 import { AdsSection } from "./ads-section";
+import { MetaSection } from "./meta-section";
 
 type Lead = {
   id: string; search_id: string; name: string; category: string | null; address: string | null; city: string | null;
@@ -301,6 +302,8 @@ export default async function LeadPage(props: PageProps<"/leads/[id]">) {
         </div>
 
         <AdsSection lead={{ ...lead, final_url: a?.final_url ?? null }} />
+
+        <MetaSection leadId={lead.id} userId={user.id} />
 
         <EmailSection leadId={lead.id} leadName={lead.name} countryCode={lead.country_code} drafts={drafts} blocked={blocked} senderName={sender.sender_name} />
 

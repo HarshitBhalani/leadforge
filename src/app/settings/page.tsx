@@ -9,7 +9,7 @@ import { SettingsNav } from "./settings-nav";
 export default async function SettingsPage() {
   const user = await requireUser();
   const { rows } = await pool.query<Sender>("SELECT * FROM sender_settings WHERE user_id = $1", [user.id]);
-  const s = rows[0] ?? { sender_name: user.name ?? "", agency_name: "", email: "", phone: "", website: "", postal_address: "", portfolio_url: "" };
+  const s = rows[0] ?? { sender_name: user.name ?? "", agency_name: "", email: "", phone: "", website: "", postal_address: "", portfolio_url: "", sender_title: "", meta_proof: "" };
   return (
     <>
       <Header email={user.email} />

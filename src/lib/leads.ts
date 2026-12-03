@@ -1,7 +1,7 @@
 import { LEAD_THRESHOLD } from "./scoring";
 
 /** Lead list filters, shared by the results page and the CSV export so both always match. */
-export type LeadTab = "website" | "marketing" | "all" | "ads";
+export type LeadTab = "website" | "marketing" | "all" | "ads" | "meta";
 export type LeadFilters = {
   tab: LeadTab;
   q: string;
@@ -21,7 +21,7 @@ export function parseLeadFilters(sp: Params): LeadFilters {
   const tab = one(sp.tab);
   const status = one(sp.status);
   return {
-    tab: tab === "marketing" || tab === "all" || tab === "ads" ? tab : "website",
+    tab: tab === "marketing" || tab === "all" || tab === "ads" || tab === "meta" ? tab : "website",
     q: one(sp.q).trim().slice(0, 80),
     phone: one(sp.phone) === "1",
     email: one(sp.email) === "1",
@@ -57,6 +57,9 @@ export function leadQuery(searchId: string, f: LeadFilters) {
   } else if (f.tab === "marketing") {
     where.push(`b.marketing_score >= ${LEAD_THRESHOLD}`);
     order = "b.marketing_score DESC, (b.phone IS NULL), b.name";
+  } else if (f.tab === "meta") {
+    where.push("b.meta_score IS NOT NULL");
+    order = "b.meta_score DESC, b.name";
   }
   if (!f.chains && f.tab !== "all") where.push("NOT b.is_chain");
   if (f.q) {
