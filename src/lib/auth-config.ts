@@ -15,6 +15,8 @@ export function createAuth(opts: { allowSignUp?: boolean; extraPlugins?: BetterA
     appName: "LeadForge",
     secret,
     baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
+    // The public link (ngrok) and this machine both work for login.
+    trustedOrigins: ["http://localhost:3000", "http://127.0.0.1:3000"],
     database: pool,
     emailAndPassword: {
       enabled: true,
