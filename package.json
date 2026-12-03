@@ -8,6 +8,7 @@
     "db:down": "docker compose --env-file .env down",
     "db:migrate": "tsx --env-file=.env scripts/migrate.ts",
     "user:create": "tsx --env-file=.env scripts/create-user.ts",
+    "user:reset-password": "tsx --env-file=.env scripts/reset-password.ts",
     "worker": "tsx --env-file=.env worker/index.ts",
     "dev": "next dev",
     "build": "next build",
